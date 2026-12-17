@@ -217,7 +217,6 @@
         if (!data) return;
 
         const list = Object.keys(data).map(id => ({ id, ...data[id] }));
-        list.sort((a, b) => (b.total - a.total) || ((b.r2 || 0) - (a.r2 || 0)));
 
         list.forEach(p => {
             const r1 = p.r1 || 0;
