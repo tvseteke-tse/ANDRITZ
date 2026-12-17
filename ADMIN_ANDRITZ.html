@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egyéni Verseny - Admin</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --andritz-blue: #00579B;
+            --andritz-light: #0072CE;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --danger: #dc2626;
+            --success: #16a34a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--andritz-blue); padding: 18px 25px; border-radius: 10px;
+            border-bottom: 4px solid var(--andritz-light); margin-bottom: 20px;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 87, 155, 0.25);
+        }
+        h1 { font-size: 1.5rem; color: #ffffff; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .card {
+            background: var(--card); padding: 20px; border-radius: 10px;
+            margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .row { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.85rem; color: var(--andritz-blue); font-weight: bold; }
+        input {
+            padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border);
+            background: #ffffff; color: var(--text); font-size: 1rem;
+        }
+        input:focus { outline: 2px solid var(--andritz-light); border-color: transparent; }
+        
+        button {
+            padding: 10px 20px; border: none; border-radius: 6px; font-weight: bold;
+            cursor: pointer; font-size: 0.95rem; transition: 0.2s;
+        }
+        .btn-primary { background: var(--andritz-blue); color: #ffffff; }
+        .btn-primary:hover { background: var(--andritz-light); }
+        .btn-danger { background: var(--danger); color: white; padding: 6px 12px; font-size: 0.85rem; }
+        .btn-save { background: var(--success); color: white; padding: 6px 12px; font-size: 0.85rem; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+        th { background: var(--andritz-blue); color: #ffffff; text-transform: uppercase; font-size: 0.85rem; }
+        td input { width: 70px; text-align: center; padding: 6px; }
+        td input.name-edit { width: 220px; text-align: left; }
+        .total-col { font-weight: bold; font-size: 1.15rem; color: var(--andritz-blue); }
+        .status { font-size: 0.9rem; font-weight: 600; background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Egyéni Verseny (2× Teli) – Admin</h1>
+        <div class="status" id="dbStatus">Kapcsolódás...</div>
+    </header>
+
+    <!-- Verseny címe -->
+    <div class="card">
+        <div class="row">
+            <div class="input-group" style="flex: 1;">
+                <label>Verseny címe (kijelzőn megjelenik)</label>
+                <input type="text" id="tournamentTitle" placeholder="pl. Egyéni Verseny">
+            </div>
+            <button class="btn-primary" onclick="saveTitle()">Cím mentése</button>
+        </div>
+    </div>
+
+    <!-- Új játékos hozzáadása -->
+    <div class="card">
+        <div class="row">
+            <div class="input-group" style="flex: 2; min-width: 220px;">
+                <label>Játékos neve</label>
+                <input type="text" id="newName" placeholder="Teljes név">
+            </div>
+            <div class="input-group">
+                <label>1. kör (Fa)</label>
+                <input type="number" id="newR1" value="0" min="0" style="width: 90px;">
+            </div>
+            <div class="input-group">
+                <label>1. Rontott</label>
+                <input type="number" id="newR1Miss" value="0" min="0" style="width: 90px;">
+            </div>
+            <div class="input-group">
+                <label>2. kör (Fa)</label>
+                <input type="number" id="newR2" value="0" min="0" style="width: 90px;">
+            </div>
+            <div class="input-group">
+                <label>2. Rontott</label>
+                <input type="number" id="newR2Miss" value="0" min="0" style="width: 90px;">
+            </div>
+            <button class="btn-primary" onclick="addPlayer()">+ Hozzáadás</button>
+        </div>
+    </div>
+
+    <!-- Játékosok listája -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h2 style="color: var(--andritz-blue);">Játékosok és eredmények</h2>
+            <button class="btn-danger" onclick="clearAll()">Összes törlése</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="text-align: left;">Név</th>
+                    <th>1. kör (Fa)</th>
+                    <th>1. Rontott</th>
+                    <th>2. kör (Fa)</th>
+                    <th>2. Rontott</th>
+                    <th>Össz Fa</th>
+                    <th>Össz Rontott</th>
+                    <th>Műveletek</th>
+                </tr>
+            </thead>
+            <tbody id="playersTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        databaseURL: "https://teke-eredmenyek-default-rtdb.europe-west1.firebasedatabase.app/"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const rootRef = db.ref('egyeni_2kor_teli');
+
+    db.ref('.info/connected').on('value', (snap) => {
+        const el = document.getElementById('dbStatus');
+        el.textContent = snap.val() ? '● Kapcsolódva (Élő)' : '○ Nincs kapcsolat';
+        el.style.color = snap.val() ? '#86efac' : '#fca5a5';
+    });
+
+    rootRef.child('title').on('value', (snap) => {
+        if (snap.exists()) {
+            document.getElementById('tournamentTitle').value = snap.val();
+        }
+    });
+
+    function saveTitle() {
+        const title = document.getElementById('tournamentTitle').value.trim();
+        rootRef.child('title').set(title);
+    }
+
+    function addPlayer() {
+        const name = document.getElementById('newName').value.trim();
+        if (!name) return alert('Add meg a játékos nevét!');
+
+        const r1 = parseInt(document.getElementById('newR1').value) || 0;
+        const r1m = parseInt(document.getElementById('newR1Miss').value) || 0;
+        const r2 = parseInt(document.getElementById('newR2').value) || 0;
+        const r2m = parseInt(document.getElementById('newR2Miss').value) || 0;
+
+        rootRef.child('players').push({
+            name: name,
+            r1: r1,
+            r1Miss: r1m,
+            r2: r2,
+            r2Miss: r2m,
+            total: r1 + r2,
+            totalMiss: r1m + r2m
+        });
+
+        document.getElementById('newName').value = '';
+        document.getElementById('newR1').value = 0;
+        document.getElementById('newR1Miss').value = 0;
+        document.getElementById('newR2').value = 0;
+        document.getElementById('newR2Miss').value = 0;
+    }
+
+    function updatePlayer(id) {
+        const name = document.getElementById(`name_${id}`).value.trim();
+        const r1 = parseInt(document.getElementById(`r1_${id}`).value) || 0;
+        const r1m = parseInt(document.getElementById(`r1m_${id}`).value) || 0;
+        const r2 = parseInt(document.getElementById(`r2_${id}`).value) || 0;
+        const r2m = parseInt(document.getElementById(`r2m_${id}`).value) || 0;
+
+        rootRef.child(`players/${id}`).set({
+            name: name,
+            r1: r1,
+            r1Miss: r1m,
+            r2: r2,
+            r2Miss: r2m,
+            total: r1 + r2,
+            totalMiss: r1m + r2m
+        });
+    }
+
+    function deletePlayer(id) {
+        if (confirm('Biztosan törlöd ezt a játékost?')) {
+            rootRef.child(`players/${id}`).remove();
+        }
+    }
+
+    function clearAll() {
+        if (confirm('FIGYELEM! Minden játékos és eredmény törlődik. Biztos?')) {
+            rootRef.child('players').remove();
+        }
+    }
+
+    rootRef.child('players').on('value', (snap) => {
+        const tbody = document.getElementById('playersTable');
+        tbody.innerHTML = '';
+        const data = snap.val();
+        if (!data) return;
+
+        const list = Object.keys(data).map(id => ({ id, ...data[id] }));
+        list.sort((a, b) => (b.total - a.total) || (a.totalMiss - b.totalMiss));
+
+        list.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align: left;"><input class="name-edit" id="name_${p.id}" value="${p.name}"></td>
+                <td><input type="number" id="r1_${p.id}" value="${p.r1}" min="0" onchange="updatePlayer('${p.id}')"></td>
+                <td><input type="number" id="r1m_${p.id}" value="${p.r1Miss}" min="0" onchange="updatePlayer('${p.id}')"></td>
+                <td><input type="number" id="r2_${p.id}" value="${p.r2}" min="0" onchange="updatePlayer('${p.id}')"></td>
+                <td><input type="number" id="r2m_${p.id}" value="${p.r2Miss}" min="0" onchange="updatePlayer('${p.id}')"></td>
+                <td class="total-col">${p.total}</td>
+                <td>${p.totalMiss}</td>
+                <td>
+                    <button class="btn-save" onclick="updatePlayer('${p.id}')">Ment</button>
+                    <button class="btn-danger" onclick="deletePlayer('${p.id}')">Töröl</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    });
+</script>
+</body>
+</html>
