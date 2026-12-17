@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
+    <title>Termelés-Tervezés I. Páros Teke kupa</title>
+    <style>
+        :root {
+            --andritz-dark: #003A6B;
+            --andritz-blue: #00579B;
+            --andritz-light: #0072CE;
+            --white: #FFFFFF;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; color: var(--white); }
+        body {
+            width: 100vw; height: 100vh; overflow: hidden;
+            background: linear-gradient(135deg, #002b54 0%, var(--andritz-blue) 55%, var(--andritz-dark) 100%);
+            display: flex; flex-direction: column;
+            padding: 20px 35px;
+        }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--andritz-dark);
+            padding: 16px 30px; border-radius: 12px;
+            border: 2px solid var(--white);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        .title-area h1 {
+            font-size: 2.6rem; text-transform: uppercase;
+            letter-spacing: 2px; font-weight: 900;
+        }
+        .subtitle {
+            font-size: 1.2rem; letter-spacing: 1px; margin-top: 2px; opacity: 0.92;
+        }
+        .clock {
+            font-size: 2rem; font-weight: bold;
+            background: var(--andritz-blue); padding: 8px 22px; border-radius: 8px;
+            border: 2px solid var(--white);
+        }
+
+        .board-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: rgba(0, 58, 107, 0.72);
+            border-radius: 12px;
+            border: 2px solid var(--white);
+        }
+
+        .table-header, .player-row {
+            display: grid;
+            grid-template-columns: 90px 1fr 160px 160px 160px 160px 200px 160px;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .table-header {
+            background: var(--andritz-dark);
+            font-size: 1.35rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 16px 20px;
+            border-bottom: 3px solid var(--white);
+            flex-shrink: 0;
+        }
+        .table-header .name-col { text-align: left; padding-left: 15px; }
+
+        .rows-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .player-row {
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+            font-size: 1.9rem;
+            font-weight: 700;
+            flex: 1;
+            max-height: 75px;
+            background: transparent;
+        }
+        .player-row .rank {
+            font-size: 2rem; font-weight: 900;
+        }
+        .player-row .name-col {
+            text-align: left; padding-left: 15px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .player-row .miss { font-size: 1.65rem; }
+        .player-row .total {
+            font-size: 2.3rem; font-weight: 900;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="title-area">
+        <h1 id="displayTitle">Egyéni Verseny – Élő Állás</h1>
+        <div class="subtitle">2 × Teli gurítás • Rangsor: Össz fa, majd kevesebb rontott</div>
+    </div>
+    <div class="clock" id="clock">00:00</div>
+</header>
+
+<div class="board-container">
+    <div class="table-header">
+        <div>Hely</div>
+        <div class="name-col">Játékos neve</div>
+        <div>1. kör</div>
+        <div>1. Rontott</div>
+        <div>2. kör</div>
+        <div>2. Rontott</div>
+        <div>Össz Fa</div>
+        <div>Össz Rontott</div>
+    </div>
+    <div class="rows-wrapper" id="rowsWrapper"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        databaseURL: "https://teke-eredmenyek-default-rtdb.europe-west1.firebasedatabase.app/"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const rootRef = db.ref('egyeni_2kor_teli');
+
+    setInterval(() => {
+        const now = new Date();
+        document.getElementById('clock').textContent =
+            now.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' });
+    }, 1000);
+
+    rootRef.child('title').on('value', (snap) => {
+        if (snap.exists() && snap.val()) {
+            document.getElementById('displayTitle').textContent = snap.val();
+        }
+    });
+
+    rootRef.child('players').on('value', (snap) => {
+        const wrapper = document.getElementById('rowsWrapper');
+        wrapper.innerHTML = '';
+        const data = snap.val();
+        if (!data) return;
+
+        const list = Object.keys(data).map(id => ({ id, ...data[id] }));
+        list.sort((a, b) => (b.total - a.total) || (a.totalMiss - b.totalMiss));
+
+        const totalCount = list.length;
+
+        list.forEach((p, index) => {
+            const rank = index + 1;
+
+            let fontSizeStyle = '';
+            if (totalCount > 12) fontSizeStyle = 'font-size: 1.35rem;';
+            else if (totalCount > 9) fontSizeStyle = 'font-size: 1.6rem;';
+
+            const div = document.createElement('div');
+            div.className = 'player-row';
+            if (fontSizeStyle) div.style.cssText = fontSizeStyle;
+
+            div.innerHTML = `
+                <div class="rank">${rank}.</div>
+                <div class="name-col">${p.name}</div>
+                <div>${p.r1}</div>
+                <div class="miss">${p.r1Miss}</div>
+                <div>${p.r2}</div>
+                <div class="miss">${p.r2Miss}</div>
+                <div class="total">${p.total}</div>
+                <div class="miss">${p.totalMiss}</div>
+            `;
+            wrapper.appendChild(div);
+        });
+    });
+</script>
+</body>
+</html>
