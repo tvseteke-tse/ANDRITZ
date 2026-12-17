@@ -111,7 +111,7 @@
 <div class="board-container">
     <div class="table-header">
         <div>Hely</div>
-        <div class="name-col">Játékos neve</div>
+        <div class="name-col">Név</div>
         <div>1. kör</div>
         <div>1. Rontott</div>
         <div>2. kör</div>
@@ -128,9 +128,14 @@
 
 <script>
     const firebaseConfig = {
-        databaseURL: "https://teke-eredmenyek-default-rtdb.europe-west1.firebasedatabase.app/"
+        apiKey: "aizasyd8o7xyctxtjlqcm8z-29xtbopbxrybjom",
+        authDomain: "teke-eredmenyek.firebaseapp.com",
+        databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
+        projectId: "teke-eredmenyek",
+        storageBucket: "teke-eredmenyek.appspot.com"
     };
-    firebase.initializeApp(firebaseConfig);
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const rootRef = db.ref('egyeni_2kor_teli');
 
