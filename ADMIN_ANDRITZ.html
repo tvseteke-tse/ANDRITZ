@@ -19,13 +19,21 @@
             min-height: 100vh;
             padding: 20px;
         }
-        .container { max-width: 1100px; margin: 0 auto; }
+        .container { max-width: 1000px; margin: 0 auto; }
 
         header {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--andritz-dark); padding: 18px 25px; border-radius: 10px;
+            display: flex; justify-content: space-between; align-items: center; gap: 15px;
+            background: var(--andritz-dark); padding: 14px 25px; border-radius: 10px;
             border: 2px solid var(--white); margin-bottom: 20px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .header-brand {
+            display: flex; align-items: center; gap: 15px; min-width: 0;
+        }
+        .header-logo {
+            height: 44px; width: auto; max-width: 150px;
+            object-fit: contain; background: var(--white);
+            padding: 4px 8px; border-radius: 6px; flex-shrink: 0;
         }
         h1 { font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
         h2 { color: var(--white); }
@@ -57,17 +65,20 @@
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { padding: 10px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.25); }
         th { background: var(--andritz-dark); text-transform: uppercase; font-size: 0.85rem; }
-        td input { width: 70px; text-align: center; padding: 6px; }
-        td input.name-edit { width: 220px; text-align: left; }
+        td input { width: 85px; text-align: center; padding: 6px; }
+        td input.name-edit { width: 250px; text-align: left; }
         .total-col { font-weight: bold; font-size: 1.15rem; }
-        .status { font-size: 0.9rem; font-weight: 600; background: var(--andritz-blue); border: 1px solid var(--white); padding: 6px 12px; border-radius: 6px; }
+        .status { font-size: 0.9rem; font-weight: 600; background: var(--andritz-blue); border: 1px solid var(--white); padding: 6px 12px; border-radius: 6px; flex-shrink: 0; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <header>
-        <h1>Termelés-Tervezés I. Páros Teke kupa – Admin</h1>
+        <div class="header-brand">
+            <img src="andritz-logo-icon.webp" alt="Andritz logó" class="header-logo" onerror="this.style.display='none'">
+            <h1>Termelés-Tervezés I. Páros Teke kupa – Admin</h1>
+        </div>
         <div class="status" id="dbStatus">Kapcsolódás...</div>
     </header>
 
@@ -82,34 +93,26 @@
         </div>
     </div>
 
-    <!-- Új játékos hozzáadása -->
+    <!-- Új játékos / páros hozzáadása -->
     <div class="card">
         <div class="row">
-            <div class="input-group" style="flex: 2; min-width: 220px;">
+            <div class="input-group" style="flex: 2; min-width: 240px;">
                 <label>Játékos / Páros neve</label>
                 <input type="text" id="newName" placeholder="Teljes név">
             </div>
             <div class="input-group">
                 <label>1. kör (Fa)</label>
-                <input type="number" id="newR1" value="0" min="0" style="width: 90px;">
-            </div>
-            <div class="input-group">
-                <label>1. Rontott</label>
-                <input type="number" id="newR1Miss" value="0" min="0" style="width: 90px;">
+                <input type="number" id="newR1" value="0" min="0" style="width: 110px;">
             </div>
             <div class="input-group">
                 <label>2. kör (Fa)</label>
-                <input type="number" id="newR2" value="0" min="0" style="width: 90px;">
-            </div>
-            <div class="input-group">
-                <label>2. Rontott</label>
-                <input type="number" id="newR2Miss" value="0" min="0" style="width: 90px;">
+                <input type="number" id="newR2" value="0" min="0" style="width: 110px;">
             </div>
             <button class="btn-primary" onclick="addPlayer()">+ Hozzáadás</button>
         </div>
     </div>
 
-    <!-- Játékosok listája -->
+    <!-- Eredmények listája -->
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h2>Eredmények</h2>
@@ -120,11 +123,8 @@
                 <tr>
                     <th style="text-align: left;">Név</th>
                     <th>1. kör (Fa)</th>
-                    <th>1. Rontott</th>
                     <th>2. kör (Fa)</th>
-                    <th>2. Rontott</th>
                     <th>Össz Fa</th>
-                    <th>Össz Rontott</th>
                     <th>Műveletek</th>
                 </tr>
             </thead>
@@ -171,42 +171,30 @@
         if (!name) return alert('Add meg a nevet!');
 
         const r1 = parseInt(document.getElementById('newR1').value) || 0;
-        const r1m = parseInt(document.getElementById('newR1Miss').value) || 0;
         const r2 = parseInt(document.getElementById('newR2').value) || 0;
-        const r2m = parseInt(document.getElementById('newR2Miss').value) || 0;
 
         rootRef.child('players').push({
             name: name,
             r1: r1,
-            r1Miss: r1m,
             r2: r2,
-            r2Miss: r2m,
-            total: r1 + r2,
-            totalMiss: r1m + r2m
+            total: r1 + r2
         });
 
         document.getElementById('newName').value = '';
         document.getElementById('newR1').value = 0;
-        document.getElementById('newR1Miss').value = 0;
         document.getElementById('newR2').value = 0;
-        document.getElementById('newR2Miss').value = 0;
     }
 
     function updatePlayer(id) {
         const name = document.getElementById(`name_${id}`).value.trim();
         const r1 = parseInt(document.getElementById(`r1_${id}`).value) || 0;
-        const r1m = parseInt(document.getElementById(`r1m_${id}`).value) || 0;
         const r2 = parseInt(document.getElementById(`r2_${id}`).value) || 0;
-        const r2m = parseInt(document.getElementById(`r2m_${id}`).value) || 0;
 
         rootRef.child(`players/${id}`).set({
             name: name,
             r1: r1,
-            r1Miss: r1m,
             r2: r2,
-            r2Miss: r2m,
-            total: r1 + r2,
-            totalMiss: r1m + r2m
+            total: r1 + r2
         });
     }
 
@@ -229,18 +217,18 @@
         if (!data) return;
 
         const list = Object.keys(data).map(id => ({ id, ...data[id] }));
-        list.sort((a, b) => (b.total - a.total) || (a.totalMiss - b.totalMiss));
+        list.sort((a, b) => (b.total - a.total) || ((b.r2 || 0) - (a.r2 || 0)));
 
         list.forEach(p => {
+            const r1 = p.r1 || 0;
+            const r2 = p.r2 || 0;
+            const total = r1 + r2;
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td style="text-align: left;"><input class="name-edit" id="name_${p.id}" value="${p.name}"></td>
-                <td><input type="number" id="r1_${p.id}" value="${p.r1}" min="0" onchange="updatePlayer('${p.id}')"></td>
-                <td><input type="number" id="r1m_${p.id}" value="${p.r1Miss}" min="0" onchange="updatePlayer('${p.id}')"></td>
-                <td><input type="number" id="r2_${p.id}" value="${p.r2}" min="0" onchange="updatePlayer('${p.id}')"></td>
-                <td><input type="number" id="r2m_${p.id}" value="${p.r2Miss}" min="0" onchange="updatePlayer('${p.id}')"></td>
-                <td class="total-col">${p.total}</td>
-                <td>${p.totalMiss}</td>
+                <td><input type="number" id="r1_${p.id}" value="${r1}" min="0" onchange="updatePlayer('${p.id}')"></td>
+                <td><input type="number" id="r2_${p.id}" value="${r2}" min="0" onchange="updatePlayer('${p.id}')"></td>
+                <td class="total-col">${total}</td>
                 <td>
                     <button class="btn-save" onclick="updatePlayer('${p.id}')">Ment</button>
                     <button class="btn-danger" onclick="deletePlayer('${p.id}')">Töröl</button>
