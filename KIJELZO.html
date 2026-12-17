@@ -61,18 +61,18 @@
 
         .table-header, .player-row {
             display: grid;
-            grid-template-columns: 90px 1fr 200px 155px 155px 155px 155px 160px;
+            grid-template-columns: 100px 1fr 240px 200px 200px;
             align-items: center;
             text-align: center;
-            padding: 0 20px;
+            padding: 0 24px;
         }
 
         .table-header {
             background: var(--andritz-dark);
-            font-size: 1.35rem;
+            font-size: 1.45rem;
             font-weight: 900;
             text-transform: uppercase;
-            padding: 16px 20px;
+            padding: 16px 24px;
             border-bottom: 3px solid var(--white);
             flex-shrink: 0;
         }
@@ -87,22 +87,21 @@
 
         .player-row {
             border-bottom: 1px solid rgba(255,255,255,0.25);
-            font-size: 1.9rem;
+            font-size: 2rem;
             font-weight: 700;
             flex: 1;
-            max-height: 75px;
+            max-height: 78px;
             background: transparent;
         }
         .player-row .rank {
-            font-size: 2rem; font-weight: 900;
+            font-size: 2.1rem; font-weight: 900;
         }
         .player-row .name-col {
             text-align: left; padding-left: 15px;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        .player-row .miss { font-size: 1.65rem; }
         .player-row .total {
-            font-size: 2.3rem; font-weight: 900;
+            font-size: 2.4rem; font-weight: 900;
         }
     </style>
 </head>
@@ -113,7 +112,7 @@
         <img src="andritz-logo-icon.webp" alt="Andritz logó" class="header-logo" onerror="this.style.display='none'">
         <div class="title-area">
             <h1 id="displayTitle">Termelés-Tervezés I. Páros Teke kupa</h1>
-            <div class="subtitle">2 × 30 Teli gurítás • Rangsor: Össz fa, majd kevesebb rontott</div>
+            <div class="subtitle">2 × 30 Teli gurítás • Rangsor: Össz fa</div>
         </div>
     </div>
     <div class="clock" id="clock">00:00</div>
@@ -125,10 +124,7 @@
         <div class="name-col">Név</div>
         <div>Össz Fa</div>
         <div>1. kör</div>
-        <div>1. Rontott</div>
         <div>2. kör</div>
-        <div>2. Rontott</div>
-        <div>Össz Rontott</div>
     </div>
     <div class="rows-wrapper" id="rowsWrapper"></div>
 </div>
@@ -168,8 +164,15 @@
         const data = snap.val();
         if (!data) return;
 
-        const list = Object.keys(data).map(id => ({ id, ...data[id] }));
-        list.sort((a, b) => (b.total - a.total) || (a.totalMiss - b.totalMiss));
+        const list = Object.keys(data).map(id => {
+            const p = data[id] || {};
+            const r1 = Number(p.r1) || 0;
+            const r2 = Number(p.r2) || 0;
+            const total = r1 + r2;
+            return { id, name: p.name || '', r1, r2, total };
+        });
+
+        list.sort((a, b) => (b.total - a.total) || (b.r2 - a.r2));
 
         const totalCount = list.length;
 
@@ -177,8 +180,8 @@
             const rank = index + 1;
 
             let fontSizeStyle = '';
-            if (totalCount > 12) fontSizeStyle = 'font-size: 1.35rem;';
-            else if (totalCount > 9) fontSizeStyle = 'font-size: 1.6rem;';
+            if (totalCount > 12) fontSizeStyle = 'font-size: 1.45rem;';
+            else if (totalCount > 9) fontSizeStyle = 'font-size: 1.7rem;';
 
             const div = document.createElement('div');
             div.className = 'player-row';
@@ -189,10 +192,7 @@
                 <div class="name-col">${p.name}</div>
                 <div class="total">${p.total}</div>
                 <div>${p.r1}</div>
-                <div class="miss">${p.r1Miss}</div>
                 <div>${p.r2}</div>
-                <div class="miss">${p.r2Miss}</div>
-                <div class="miss">${p.totalMiss}</div>
             `;
             wrapper.appendChild(div);
         });
