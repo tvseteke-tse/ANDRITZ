@@ -20,16 +20,24 @@
         }
 
         header {
-            display: flex; justify-content: space-between; align-items: center;
+            display: flex; justify-content: space-between; align-items: center; gap: 20px;
             background: var(--andritz-dark);
-            padding: 16px 30px; border-radius: 12px;
+            padding: 14px 30px; border-radius: 12px;
             border: 2px solid var(--white);
             box-shadow: 0 8px 25px rgba(0,0,0,0.35);
             margin-bottom: 20px;
             flex-shrink: 0;
         }
+        .header-left {
+            display: flex; align-items: center; gap: 20px; min-width: 0;
+        }
+        .header-logo {
+            height: 62px; width: auto; max-width: 200px;
+            object-fit: contain; background: var(--white);
+            padding: 6px 12px; border-radius: 8px; flex-shrink: 0;
+        }
         .title-area h1 {
-            font-size: 2.6rem; text-transform: uppercase;
+            font-size: 2.5rem; text-transform: uppercase;
             letter-spacing: 2px; font-weight: 900;
         }
         .subtitle {
@@ -38,7 +46,7 @@
         .clock {
             font-size: 2rem; font-weight: bold;
             background: var(--andritz-blue); padding: 8px 22px; border-radius: 8px;
-            border: 2px solid var(--white);
+            border: 2px solid var(--white); flex-shrink: 0;
         }
 
         .board-container {
@@ -101,9 +109,12 @@
 <body>
 
 <header>
-    <div class="title-area">
-        <h1 id="displayTitle">Termelés-Tervezés I. Páros Teke kupa</h1>
-        <div class="subtitle">2 × 30 Teli gurítás • Rangsor: Össz fa, majd kevesebb rontott</div>
+    <div class="header-left">
+        <img src="andritz-logo-icon.webp" alt="Andritz logó" class="header-logo" onerror="this.style.display='none'">
+        <div class="title-area">
+            <h1 id="displayTitle">Termelés-Tervezés I. Páros Teke kupa</h1>
+            <div class="subtitle">2 × 30 Teli gurítás • Rangsor: Össz fa, majd kevesebb rontott</div>
+        </div>
     </div>
     <div class="clock" id="clock">00:00</div>
 </header>
